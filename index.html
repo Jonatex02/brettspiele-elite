@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brettspiel-Bibliothek</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5efe6;--card:#fffaf2;--tx:#2b2118;--mu:#7a6a58;--ac:#b5471f;--ac2:#e8c27a;--bd:#e2d5c0;--ok:#2f7d4f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17130f;--card:#241e17;--tx:#f1e8da;--mu:#a8987f;--ac:#e0703f;--ac2:#8a6a2c;--bd:#3a3126}}
+:root[data-theme=dark]{--bg:#17130f;--card:#241e17;--tx:#f1e8da;--mu:#a8987f;--ac:#e0703f;--ac2:#8a6a2c;--bd:#3a3126}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Georgia,'Times New Roman',serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:2px solid var(--ac);background:var(--card)}
+h1{margin:0;font-size:1.4rem}h1 span{color:var(--ac)}
+.btn{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;cursor:pointer}
+.btn.p{background:var(--ac);color:#fff;border-color:var(--ac)}.btn:hover{filter:brightness(1.08)}
+nav{display:flex;gap:6px;padding:12px 18px 0}nav button{border:0;background:none;padding:10px 16px;font-size:1.05rem;cursor:pointer;border-bottom:3px solid transparent;color:var(--mu)}
+nav button.on{color:var(--ac);border-color:var(--ac);font-weight:bold}
+main{max-width:1100px;margin:0 auto;padding:16px 18px 60px}
+.bar{display:grid;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{border:1px solid var(--bd);border-radius:99px;padding:5px 12px;cursor:pointer;background:var(--bg);font-size:.9rem}
+.pill.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+input,select,textarea{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;max-width:100%}
+.grid{display:grid;gap:12px}
+.card{display:flex;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;cursor:pointer}
+.card img{width:84px;height:84px;border-radius:10px;object-fit:cover;flex:none}
+.card h3{margin:0 0 4px;font-size:1.05rem}
+.tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--ac2);color:#2b2118;margin:2px 4px 2px 0}
+.tag.o{background:var(--ac);color:#fff}.tag.e{background:#3b6ea5;color:#fff}
+.mu{color:var(--mu);font-size:.88rem}
+details.g{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px}
+details.g>summary{list-style:none}details.g>summary::-webkit-details-marker{display:none}
+.sub{margin:8px 0 4px 26px;display:grid;gap:8px;border-left:3px solid var(--ac2);padding-left:10px}
+.card.in{border:0;padding:8px}
+h2{border-bottom:2px solid var(--bd);padding-bottom:6px;margin-top:28px}
+#m{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+#m.on{display:flex}.box{background:var(--card);border-radius:16px;padding:20px;max-width:520px;width:100%;max-height:88vh;overflow:auto;display:grid;gap:10px}
+.box label{display:grid;gap:3px;font-size:.88rem;color:var(--mu)}
+.big{font-size:1.1rem;padding:10px 18px}
+.up{margin-left:auto;text-align:center;white-space:nowrap}
+.admin{display:none}body.adm .admin{display:inline-block}body.adm .admin.row{display:flex}
+.box label.chip{display:inline-flex;flex-direction:row;gap:4px;align-items:center;border:1px solid var(--bd);border-radius:99px;padding:3px 10px;background:var(--bg);font-size:.85rem;color:var(--tx);cursor:pointer}.box label.chip input{padding:0}.box .drop{display:flex;gap:10px;align-items:center;border:2px dashed var(--bd);border-radius:12px;padding:8px;cursor:pointer}.box .drop.ov{border-color:var(--ac)}.card.ov{outline:2px dashed var(--ac)}.heart{border:1px solid var(--bd);background:var(--bg);border-radius:99px;padding:2px 10px;cursor:pointer;font-size:.8rem;margin-left:4px}.heart.on{color:#d6336c;border-color:#d6336c}
+</style></head><body>
+<header><h1>🎲 Brettspiel-<span>Bibliothek</span></h1>
+<div class="row"><select id="me" class="admin" title="Wer bist du? (für Likes)"></select><button class="btn" id="th">🌙 Modus</button><button class="btn p" id="ad">🔒 Gast</button></div></header>
+<nav><button id="t1" class="on">Sammlung</button><button id="t2">Wunschliste</button></nav>
+<main>
+<section id="v1">
+<div class="row admin" style="margin-bottom:12px"><button class="btn p" onclick="addGame()">+ Spiel hinzufügen</button><button class="btn" onclick="addWish()">+ Wunsch hinzufügen</button><button class="btn p" onclick="$('#csv').click()">📥 BGG-CSV importieren</button><button class="btn" onclick="rst()">🗑 Alles löschen</button><input type="file" id="csv" accept=".csv,text/csv" hidden></div>
+<div class="bar">
+<div class="row"><input id="q" placeholder="🔍 Titel suchen …" style="flex:1;min-width:180px"><button class="btn p big" onclick="rnd()">🎲 Zufälliges Spiel wählen</button></div>
+<div class="row" id="fo"></div>
+<div class="row"><label class="mu">Spieler <input type="number" id="fpn" min="1" placeholder="z. B. 4" style="width:84px"></label><label class="mu">Optimal für <input type="number" id="fbn" min="1" placeholder="z. B. 3" style="width:84px"></label>
+<label class="mu">Dauer: <b id="tv">beliebig</b> <input type="range" id="ft" min="15" max="300" step="15" value="300"></label>
+<select id="fty"><option value="">Kooperativ & Kompetitiv</option><option>Kooperativ</option><option>Kompetitiv</option></select>
+<select id="fc"><option value="">Alle Kategorien</option></select><select id="fso" title="Sortierung"><option value="t">Sortierung: A–Z</option><option value="w1">Komplexität ↑ leicht zuerst</option><option value="w2">Komplexität ↓ schwer zuerst</option><option value="d1">Dauer ↑ kurz zuerst</option><option value="d2">Dauer ↓ lang zuerst</option><option value="r">BGG-Rang (beste zuerst)</option><option value="q">BGG-Wertung (beste zuerst)</option><option value="l">Meiste Favoriten</option></select><select id="ffv" title="Favoriten"><option value="">Favoriten: alle</option><option value="me">♥ Meine Favoriten</option><option value="1">♥ ab 1 Like</option><option value="2">♥ ab 2 Likes</option><option value="3">♥ ab 3 Likes</option><option value="4">♥ ab 4 Likes</option><option value="5">♥ ab 5 Likes</option><option value="6">♥ ab 6 Likes</option></select></div>
+</div>
+<div id="cnt" class="mu" style="margin-bottom:8px"></div>
+<div class="grid" id="list"></div>
+
+</section>
+<section id="v2" style="display:none">
+<h2 style="margin-top:0">Gemeinsame Gruppen-Wünsche</h2><div class="grid" id="gw"></div>
+<h2>Persönliche Wunschlisten / Geburtstags-Ideen</h2><div class="row" id="pf" style="margin-bottom:12px"></div><div class="grid" id="pw"></div>
+</section>
+</main>
+<div id="m"><div class="box" id="mb"></div></div>
+<script>
+const FR=['Jonas','Simon','Ben','Laurenz','Philipp','Dennis'],HASH='db1dd9faf44672220f410431d744b7324b7db6d0d2804f82021cb99ce7dfceb6';
+const $=s=>document.querySelector(s);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=(id,t,o,mn,mx,tm,w,ty,c,bgg,d,n,p)=>({id,title:t,owners:[o],exp:!!p,min:mn,max:mx,time:tm,w,type:ty,cats:c,bgg,desc:d,notes:n,parent:p||null});
+function seed(){return{v:2,games:[],gw:[],pw:[]}}
+let S;try{S=JSON.parse(localStorage.getItem('bb')||'null')}catch(e){}S=S||seed();if(!S.v){S.games=S.games.filter(g=>g.id>100);S.gw=(S.gw||[]).filter(w=>w.id>100);S.pw=(S.pw||[]).filter(w=>w.id>100);S.v=2}S.games.forEach(g=>{if(!g.owners){g.owners=[g.owner];delete g.owner}if(g.exp===undefined)g.exp=!!g.parent;if(!g.likes)g.likes=[]});
+const save=()=>{try{localStorage.setItem('bb',JSON.stringify(S))}catch(e){}};
+const wl=w=>w<=2?'Leicht / Absacker':w<=3.2?'Familienspiel / Kennerspiel':'Expertenspiel';
+function cov(g){if(g.img)return g.img;const t=(g.title||g.t||'?'),h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="168" height="168"><rect width="168" height="168" fill="hsl(${h},45%,40%)"/><text x="84" y="108" font-size="80" text-anchor="middle" fill="#fff" font-family="Georgia">${E(t[0])}</text></svg>`)}
+let F={q:'',o:new Set(),p:null,b:null,t:300,so:'t',fv:'',ty:'',c:''},adm=false,wf='Alle';
+const pill=(l,on,f)=>`<button class="pill ${on?'on':''}" onclick="${f}">${l}</button>`;
+function match(g){return(!F.q||g.title.toLowerCase().includes(F.q))&&(!F.o.size||g.owners.some(o=>F.o.has(o)))&&(!F.p||(g.min<=F.p&&g.max>=F.p))&&(F.t>=300||(g.real||g.time)<=F.t)&&(!F.b||(g.best||[]).includes(F.b))&&(!F.fv||(F.fv=='me'?!!(adm&&S.me)&&(g.likes||[]).includes(S.me):(g.likes||[]).length>=+F.fv))&&(!F.ty||g.type==F.ty)&&(!F.c||g.cats.includes(F.c))}
+function card(g,cls=''){return`<div class="card ${cls}" data-id="${g.id}" onclick="det(${g.id})"><img src="${cov(g)}" alt=""><div><h3>${E(g.title)}</h3>
+${g.owners.map(o=>`<span class="tag o">${E(o)}</span>`).join('')}${g.exp?'<span class="tag e">Erweiterung</span>':''}<span class="tag">${g.min}-${g.max} Spieler</span>${tt(g)}${bt(g)}<span class="tag">${wl(g.w)}</span><span class="tag">${E(g.type)}</span> ${heart(g)}</div></div>`}
+function R1(){
+$('#fo').innerHTML='<span class="mu">Besitzer:</span>'+FR.map(f=>pill(f,F.o.has(f),`tg('${f}')`)).join('');
+
+const cs=[...new Set(S.games.flatMap(g=>g.cats))].sort(),sel=$('#fc');
+if(sel.options.length!=cs.length+1){sel.innerHTML='<option value="">Alle Kategorien</option>'+cs.map(c=>`<option>${E(c)}</option>`).join('');sel.value=F.c}
+const bases=S.games.filter(g=>!g.parent).sort(SORTS[F.so]||SORTS.t);
+let n=0,h='';
+for(const b of bases){const ex=S.games.filter(x=>x.parent==b.id).sort((a,b)=>a.title.localeCompare(b.title,'de'));
+const mex=ex.filter(match);if(!match(b)&&!mex.length)continue;n++;
+h+=ex.length?`<details class="g"><summary>${card(b,'in')}<div class="mu" style="margin:0 0 4px 108px">▾ ${ex.length} Erweiterung(en)</div></summary><div class="sub">${ex.map(x=>card(x,'in')).join('')}</div></details>`:card(b)}
+$('#list').innerHTML=h||'<p class="mu">Keine Spiele gefunden.</p>';$('#cnt').textContent=n+' Spiele'+(F.fv=='me'&&!(adm&&S.me)?' · Zum Anzeigen deiner Favoriten einloggen und oben „Ich bin …“ wählen':'');}
+function tg(f){F.o.has(f)?F.o.delete(f):F.o.add(f);R1()}
+function rnd(){const c=S.games.filter(g=>!g.parent&&match(g));if(!c.length)return M('<p>Kein Spiel passt zu den Filtern.</p>'+X());const g=c[Math.random()*c.length|0];
+M(`<h2 style="margin:0">🎲 ${E(g.title)}</h2><img src="${cov(g)}" style="width:120px;border-radius:12px"><p class="mu">${g.min}-${g.max} Spieler · ${g.time} Min · Besitzer: ${E(g.owner)}</p><div class="row"><button class="btn p" onclick="rnd()">Nochmal würfeln</button><button class="btn" onclick="det(${g.id})">Details</button>${X()}</div>`)}
+const X=()=>'<button class="btn" onclick="C()">Schließen</button>';
+function M(h){$('#mb').innerHTML=h;$('#m').classList.add('on')}function C(){$('#m').classList.remove('on')}
+$('#m').onclick=e=>{if(e.target.id=='m')C()};
+function det(id){const g=S.games.find(x=>x.id==id);
+M(`<div class="row"><img src="${cov(g)}" style="width:110px;border-radius:12px"><div><h2 style="margin:0;border:0">${E(g.title)}</h2>${g.owners.map(o=>`<span class="tag o">${E(o)}</span>`).join('')}${g.exp?'<span class="tag e">Erweiterung</span>':''}<span class="tag">${g.min}-${g.max} Spieler</span>${tt(g)}${bt(g)}<span class="tag">${wl(g.w)}</span><span class="tag">${E(g.type)}</span></div></div>
+<p>${E(g.desc)||'Keine Beschreibung.'}</p>${g.notes?`<p class="mu">📝 ${E(g.notes)}</p>`:''}<p class="mu">${g.cats.map(E).join(' · ')}</p><p class="mu">Komplexität ${(+g.w).toFixed(1)} / 5${g.rank?` · BGG-Rang #${g.rank}`:''}${g.year?` · ${g.year}`:''}${g.rating?` · BGG-Wertung ${g.rating}`:''}${g.age?` · Alter ${E(g.age)}`:''}</p><div class="row"><button class="btn" onclick="fav(${g.id},1)">${adm&&S.me&&(g.likes||[]).includes(S.me)?'♥ Like entfernen':'♡ Favorit'}</button><span class="mu">♥ ${(g.likes||[]).length}/6${(g.likes||[]).length?': '+(g.likes||[]).map(E).join(', '):''}</span></div>
+<div class="row">${g.bgg?`<a class="btn p" target="_blank" rel="noopener" href="https://boardgamegeek.com/boardgame/${+g.bgg}">BGG-Seite ↗</a>`:''}<button class="btn admin" onclick="edG(${g.id})">Bearbeiten</button><button class="btn admin" onclick="delG(${g.id})">Löschen</button>${X()}</div>`)}
+function delG(id){S.games=S.games.filter(g=>g.id!=id);S.games.forEach(g=>{if(g.parent==id)g.parent=null});save();C();R1()}
+/* Wunschliste */
+function wc(w,grp){return`<div class="card" data-id="${w.id}" data-grp="${grp}" style="cursor:default"><img src="${cov(w)}" alt=""><div style="flex:1"><h3>${E(w.t)}</h3><span class="tag">ca. ${+w.price||'?'} €</span><span class="tag">${E(w.pl)||'?'} Spieler</span>
+<div class="mu">${grp?'Vorgeschlagen von':'Gewünscht von'} <b>${E(w.by)}</b></div>${w.note?`<div class="mu">🎁 ${E(w.note)}</div>`:''}
+<div class="row" style="margin-top:6px">${w.bgg?`<a class="mu" target="_blank" rel="noopener" href="https://boardgamegeek.com/boardgame/${+w.bgg}">BGG ↗</a>`:''}<button class="btn admin" onclick="ew(${grp},${w.id})">Bearbeiten</button><button class="btn admin" onclick="mv(${grp},${w.id})">In Sammlung verschieben</button><button class="btn admin" onclick="dw(${grp},${w.id})">✕</button></div></div>
+${grp?`<button class="btn up" onclick="vote(${w.id})">👍<br><b>${w.votes}</b></button>`:''}</div>`}
+function R2(){$('#gw').innerHTML=[...S.gw].sort((a,b)=>b.votes-a.votes).map(w=>wc(w,1)).join('')||'<p class="mu">Noch keine Wünsche.</p>';
+$('#pf').innerHTML=['Alle',...FR].map(f=>pill(f,wf==f,`wf='${f}';R2()`)).join('');
+$('#pw').innerHTML=S.pw.filter(w=>wf=='Alle'||w.by==wf).map(w=>wc(w,0)).join('')||'<p class="mu">Keine Einträge.</p>'}
+function vote(id){S.gw.find(w=>w.id==id).votes++;save();R2()}
+function dw(grp,id){const k=grp?'gw':'pw';S[k]=S[k].filter(w=>w.id!=id);save();R2()}
+function mv(grp,id){const w=(grp?S.gw:S.pw).find(x=>x.id==id);
+M(`<h2 style="margin:0">„${E(w.t)}“ in die Sammlung</h2><label>Besitzer<select id="mo">${FR.map(f=>`<option ${f==w.by?'selected':''}>${f}</option>`).join('')}</select></label><div class="row"><button class="btn p" onclick="doMv(${grp},${id})">Verschieben</button>${X()}</div>`)}
+function doMv(grp,id){const k=grp?'gw':'pw',w=S[k].find(x=>x.id==id),pl=(w.pl||'1-4').split('-');
+addOrMerge(Object.assign(G(nid(),w.t,$('#mo').value,+pl[0]||1,+pl[1]||+pl[0]||4,60,2.5,'Kompetitiv',[],w.bgg,'',''),{img:w.img||null}));S[k]=S[k].filter(x=>x.id!=id);save();C();R2();R1()}
+let _n=0;const nid=()=>Date.now()*1000+(_n++%1000);
+/* BGG */
+async function bgg(id){const r=await fetch('https://boardgamegeek.com/xmlapi2/thing?id='+encodeURIComponent(id)+'&stats=1');if(!r.ok)throw 0;
+const x=new DOMParser().parseFromString(await r.text(),'text/xml'),v=s=>x.querySelector(s)?.getAttribute('value'),ln=t=>[...x.querySelectorAll(`link[type=${t}]`)].map(l=>l.getAttribute('value'));
+const pl=[...x.querySelectorAll('poll[name=suggested_numplayers] results')].map(q=>({n:parseInt(q.getAttribute('numplayers')),v:+(q.querySelector('result[value=Best]')?.getAttribute('numvotes')||0)})),mv=Math.max(0,...pl.map(p=>p.v));
+return{title:x.querySelector('name[type=primary]')?.getAttribute('value'),min:+v('minplayers'),max:+v('maxplayers'),time:+v('playingtime')||+v('maxplaytime'),w:+v('averageweight')||2.5,
+best:mv?pl.filter(p=>p.v==mv).map(p=>p.n).filter(Boolean):[],rank:+x.querySelector('rank[name=boardgame]')?.getAttribute('value')||null,year:+v('yearpublished')||null,
+cats:[...ln('boardgamecategory'),...ln('boardgamemechanic')].slice(0,6),coop:ln('boardgamemechanic').includes('Cooperative Game'),img:x.querySelector('thumbnail')?.textContent.trim(),desc:(x.querySelector('description')?.textContent||'').slice(0,400)}}
+const fv=(id,l,t='text',v='')=>`<label>${l}<input id="${id}" type="${t}" value="${E(v)}"></label>`;
+const fbs=a=>a.length>1&&a.every((x,i)=>!i||x==a[i-1]+1)?a[0]+'-'+a[a.length-1]:a.join(', ');
+const tt=g=>g.real?`<span class="tag">⏱ ${g.real} Min (BGG: ${g.time})</span>`:`<span class="tag">${g.time} Min</span>`;const bt=g=>g.best&&g.best.length?`<span class="tag">★ Optimal ${fbs(g.best)}</span>`:'';
+const CATS=['Strategie','Familie','Party','Kartenspiel','Deckbau','Worker Placement','Wirtschaft','Aufbau','Handel','Tiere','Science-Fiction','Fantasy','Abenteuer','Rätsel','Stichspiel','Würfelspiel','Bluff','Seefahrt','Wissenschaft'];
+const chk=(c,v,on)=>`<label class="chip"><input type="checkbox" class="${c}" value="${E(v)}" ${on?'checked':''}>${E(v)}</label>`;
+let tmp={};
+function gForm(g,nw){const cs=[...new Set([...CATS,...S.games.flatMap(x=>x.cats),...g.cats])].sort((a,b)=>a.localeCompare(b,'de'));
+return `<h2 style="margin:0">${nw?'Spiel hinzufügen':E(g.title)+' bearbeiten'}</h2>
+${nw?`<div class="row"><input id="xb" placeholder="BGG-ID (z. B. 13)" style="flex:1"><button class="btn" onclick="fill()">Von BGG laden</button></div><div class="mu" id="xs"></div>`:''}
+${fv('xt','Titel','text',g.title)}
+<div class="drop" ondragover="event.preventDefault();this.classList.add('ov')" ondragleave="this.classList.remove('ov')" ondrop="event.preventDefault();this.classList.remove('ov');pickImg(event.dataTransfer.files[0])" onclick="$('#xf').click()"><img id="xpi" src="${cov(g)}" style="width:72px;height:72px;border-radius:10px;object-fit:cover"><div class="mu">Titelbild: Bild hierher ziehen oder klicken<br><button class="btn" style="margin-top:4px" onclick="event.stopPropagation();pimg='-';$('#xpi').src=cov({title:$('#xt').value})">Standardbild</button></div></div><input type="file" id="xf" accept="image/*" hidden onchange="pickImg(this.files[0])">
+<div><div class="mu">Besitzer (Mehrfachauswahl)</div><div class="row">${FR.map(f=>chk('xo',f,g.owners.includes(f))).join('')}</div></div>
+<div class="row">${fv('xmn','Min. Spieler','number',g.min)}${fv('xmx','Max. Spieler','number',g.max)}${fv('xbest','Beste Spielerzahl (z. B. 3,4)','text',(g.best||[]).join(','))}</div>
+<div class="row">${fv('xtm','Dauer laut BGG (Min)','number',g.time)}${fv('xrt','Realistische Spielzeit (Min)','number',g.real||'')}${fv('xw','Komplexität (1-5)','number',g.w)}${fv('xr','BGG-Rang','number',g.rank||'')}${fv('xj','Jahr','number',g.year||'')}</div>
+<label>Typ<select id="xy"><option ${g.type!='Kooperativ'?'selected':''}>Kompetitiv</option><option ${g.type=='Kooperativ'?'selected':''}>Kooperativ</option></select></label>
+<div><div class="mu">Kategorien (Mehrfachauswahl)</div><div class="row" id="xcs">${cs.map(c=>chk('xc',c,g.cats.includes(c))).join('')}</div>
+<div class="row" style="margin-top:6px"><input id="xnc" placeholder="Neue Kategorie" style="flex:1"><button class="btn" onclick="newCat()">+</button></div></div>
+<label class="chip"><input type="checkbox" id="xe" ${g.exp?'checked':''}> Ist eine Erweiterung</label>
+<label>Hauptspiel<select id="xp"><option value="">–</option>${S.games.filter(x=>!x.exp&&x.id!=g.id).sort((a,b)=>a.title.localeCompare(b.title,'de')).map(x=>`<option value="${x.id}" ${g.parent==x.id?'selected':''}>${E(x.title)}</option>`).join('')}</select></label>
+${fv('xn','Notizen (z. B. Gesleevte Karten)','text',g.notes)}<div class="mu" id="xerr"></div>
+<div class="row"><button class="btn p" onclick="saveF(${nw?0:g.id})">Speichern</button>${X()}</div>`}
+function newCat(){const v=$('#xnc').value.trim();if(!v)return;const ex=[...document.querySelectorAll('.xc')].find(x=>x.value.toLowerCase()==v.toLowerCase());
+if(ex)ex.checked=true;else $('#xcs').insertAdjacentHTML('beforeend',chk('xc',v,true));$('#xnc').value=''}
+function addGame(){tmp={};pimg=null;M(gForm({id:0,title:'',owners:[],min:2,max:4,time:60,w:2.5,best:[],cats:[],type:'Kompetitiv',exp:false,parent:null,notes:''},true))}
+function edG(id){pimg=null;M(gForm(S.games.find(x=>x.id==id),false))}
+function saveF(id){const t=$('#xt').value.trim(),o=[...document.querySelectorAll('.xo:checked')].map(x=>x.value);
+if(!t||!o.length){$('#xerr').textContent='Bitte Titel und mindestens einen Besitzer angeben.';return}
+const mn=+$('#xmn').value||1,exp=$('#xe').checked,
+d={title:t,owners:o,min:mn,max:Math.max(mn,+$('#xmx').value||mn),time:+$('#xtm').value||60,real:+$('#xrt').value||null,w:+$('#xw').value||2.5,best:$('#xbest').value.split(/[ ,;\/]+/).map(Number).filter(n=>n>0),
+rank:+$('#xr').value||null,year:+$('#xj').value||null,type:$('#xy').value,cats:[...document.querySelectorAll('.xc:checked')].map(x=>x.value),exp,parent:exp?(+$('#xp').value||null):null,notes:$('#xn').value};
+if(pimg)d.img=pimg=='-'?null:pimg;if(id)Object.assign(S.games.find(x=>x.id==id),d);else{addOrMerge({id:nid(),bgg:+$('#xb').value||null,desc:tmp.desc||'',img:tmp.img||null,...d});link();tmp={}}pimg=null;
+save();C();R1()}
+async function fill(){const s=$('#xs');s.textContent='Lade …';
+try{const d=await bgg($('#xb').value.trim());tmp=d;$('#xt').value=d.title||'';$('#xmn').value=d.min;$('#xmx').value=d.max;$('#xtm').value=d.time;$('#xw').value=d.w.toFixed(1);$('#xbest').value=d.best.join(',');$('#xr').value=d.rank||'';$('#xj').value=d.year||'';
+d.cats.forEach(c=>{const ex=[...document.querySelectorAll('.xc')].find(x=>x.value==c);if(ex)ex.checked=true;else $('#xcs').insertAdjacentHTML('beforeend',chk('xc',c,true))});s.textContent='✓ Daten geladen'}
+catch(e){s.textContent='BGG nicht erreichbar (Limit, Blockade oder fehlender Zugriff). Bitte manuell ausfüllen.'}}
+function addWish(){M(`<h2 style="margin:0">Wunsch hinzufügen</h2><label>Art<select id="wk"><option value="1">Gruppen-Wunsch mit Voting</option><option value="0">Persönlicher Wunsch / Geschenkidee</option></select></label>
+${fv('wt','Titel')}<div class="row">${fv('wp','Preis (€)','number')}${fv('wpl','Spieler','text','2-4')}${fv('wb','BGG-ID','number')}</div>
+<label>Von<select id="wo">${FR.map(f=>`<option>${f}</option>`).join('')}</select></label>${fv('wn','Geschenk-Notiz (optional)')}
+<div class="row"><button class="btn p" onclick="saveW()">Speichern</button>${X()}</div>`)}
+function saveW(){const t=$('#wt').value.trim();if(!t)return;const w={id:nid(),t,price:+$('#wp').value||0,pl:$('#wpl').value,by:$('#wo').value,bgg:+$('#wb').value||null};
+if($('#wk').value=='1'){w.votes=0;S.gw.push(w)}else{w.note=$('#wn').value;S.pw.push(w)}save();C();R2()}
+/* CSV */
+function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';rows.push(r);r=[]}else c+=ch}
+if(c||r.length){r.push(c);rows.push(r)}return rows}
+const nm=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
+function addOrMerge(g){const d=S.games.find(x=>(g.bgg&&x.bgg==g.bgg)||nm(x.title)==nm(g.title));
+if(d){['best','rank','year','rating','age'].forEach(k=>{if(g[k]&&(!d[k]||d[k].length===0))d[k]=g[k]});let a=false;g.owners.forEach(o=>{if(!d.owners.includes(o)){d.owners.push(o);a=true}});return a?'merge':'skip'}
+g.likes=g.likes||[];S.games.push(g);return 'neu'}
+function link(){const bs=S.games.filter(g=>!g.exp);let n=0;
+for(const g of S.games){if(!g.exp||g.parent)continue;const t=nm(g.title);let best=null;
+for(const b of bs){const bt=nm(b.title);if(t.startsWith(bt)&&(t.length==bt.length||' :–-'.includes(t[bt.length]))&&(!best||bt.length>nm(best.title).length))best=b}
+if(!best){const w=t.split(/[ :]/)[0],c=bs.filter(b=>w.length>3&&nm(b.title).split(/[ :]/)[0]==w),d=c.filter(b=>/\d/.test(b.title));best=c.length==1?c[0]:d.length==1?d[0]:null}
+if(best){g.parent=best.id;n++}}return n}
+let csvRows=[];
+$('#csv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+const rows=parseCSV(await f.text()).filter(r=>r.length>1),h=rows[0].map(x=>x.trim().toLowerCase());
+if(!h.includes('objectid')||!h.includes('objectname'))return M('<p>Das ist keine gültige BGG-Collection-CSV (objectid oder objectname fehlt).</p>'+X());
+csvRows=rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]||'').trim());return o}).filter(o=>o.objectid&&o.objectname);
+const own=csvRows.filter(o=>o.own=='1').length,wi=csvRows.filter(o=>o.own!='1'&&o.wishlist=='1').length;
+M(`<h2 style="margin:0">BGG-CSV importieren</h2><p>${csvRows.length} Einträge gefunden: ${own} im Besitz, ${wi} auf der Wunschliste.</p>
+<label>Wem gehört diese Sammlung?<select id="io">${FR.map(f=>`<option>${f}</option>`).join('')}</select></label>
+<p class="mu">Spiele, die es schon gibt, werden nicht doppelt angelegt: stattdessen wird der Besitzer ergänzt. Erweiterungen werden automatisch dem Hauptspiel zugeordnet, auch wenn es jemand anderem gehört.</p>
+<div class="row"><button class="btn p" onclick="doCsv()">Importieren</button>${X()}</div>`)};
+function doCsv(){const ow=$('#io').value,c={neu:0,merge:0,skip:0,wish:0};
+for(const o of csvRows){const id=+o.objectid;
+if(o.own=='1'){const n=+o.minplayers||1;c[addOrMerge({id:nid(),title:o.objectname,owners:[ow],min:n,max:+o.maxplayers||n,time:+o.playingtime||+o.maxplaytime||60,w:+o.avgweight||+o.weight||2.5,type:'Kompetitiv',cats:[],bgg:id,desc:'',notes:o.comment||'',parent:null,exp:o.itemtype=='expansion',best:(o.bggbestplayers||'').split(',').map(Number).filter(Boolean),rank:+o.rank||null,year:+o.yearpublished||null,rating:+o.average?+(+o.average).toFixed(1):null,age:o.bggrecagerange||''})]++}
+else if(o.wishlist=='1'&&!S.pw.some(x=>x.bgg==id&&x.by==ow)){S.pw.push({id:nid(),t:o.objectname,price:0,pl:(o.minplayers||'?')+'-'+(o.maxplayers||'?'),by:ow,note:o.wishlistcomment||'',bgg:id});c.wish++}}
+const l=link(),orph=S.games.filter(g=>g.exp&&!g.parent);save();R1();R2();
+M(`<h2 style="margin:0">Import fertig ✓</h2><p>${c.neu} neue Spiele · ${c.merge} bei bestehenden Spielen als weiterer Besitzer ergänzt · ${c.skip} schon vorhanden${c.wish?` · ${c.wish} Wünsche übernommen`:''}</p>
+<p>${l} Erweiterungen einem Hauptspiel zugeordnet.</p>${orph.length?`<p class="mu">Ohne Hauptspiel geblieben (über „Bearbeiten“ zuweisen, oder später die CSV des Besitzers vom Hauptspiel importieren): ${orph.map(g=>E(g.title)).join(', ')}</p>`:''}
+<p class="mu">Typ (kooperativ/kompetitiv) und Kategorien stehen nicht in der CSV: beides kannst du über „Bearbeiten“ ergänzen.</p><div class="mu" id="ens"></div><div class="row">${X()}</div>`);enrich()}
+let pimg=null;
+const PN=()=>Array.from({length:Math.min(20,Math.max(6,...S.games.map(g=>g.max||0)))},(_,i)=>i+1);
+function img2(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+async function pickImg(f){if(!f||!f.type.startsWith('image/'))return;try{pimg=await img2(f);$('#xpi').src=pimg}catch(e){$('#xerr').textContent='Das Bild konnte nicht gelesen werden.'}}
+const L=$('#list');
+L.addEventListener('dragover',e=>{const c=e.target.closest('.card');if(adm&&c){e.preventDefault();c.classList.add('ov')}});
+L.addEventListener('dragleave',e=>{const c=e.target.closest('.card');if(c)c.classList.remove('ov')});
+L.addEventListener('drop',async e=>{const c=e.target.closest('.card');if(!adm||!c)return;e.preventDefault();c.classList.remove('ov');
+const f=e.dataTransfer.files[0];if(!f||!f.type.startsWith('image/'))return;const g=S.games.find(x=>x.id==c.dataset.id);if(!g)return;
+try{g.img=await img2(f);save();R1()}catch(x){}});
+async function enrich(){const todo=S.games.filter(g=>g.bgg&&!g.cats.length&&!g.enr),st=()=>$('#ens');let n=0;if(!todo.length)return;
+if(st())st().textContent='Versuche Kategorien und Cover von BGG zu laden …';
+for(const g of todo){try{const d=await bgg(g.bgg);g.cats=d.cats;g.enr=1;if(d.coop)g.type='Kooperativ';if(d.img&&!g.img)g.img=d.img;n++;save();R1();
+if(st())st().textContent=`BGG-Zusatzdaten: ${n} von ${todo.length} geladen …`;await new Promise(r=>setTimeout(r,1500))}
+catch(e){if(st())st().textContent=n?`BGG-Zusatzdaten für ${n} Spiele geladen, dann abgebrochen (Limit).`:'BGG-Zusatzdaten (Kategorien, Cover) lassen sich hier nicht automatisch laden, die BGG-Schnittstelle ist von dieser Seite aus nicht erreichbar. Kategorien und Bilder kannst du manuell ergänzen.';return}}
+if(st())st().textContent=`BGG-Zusatzdaten für ${n} Spiele geladen ✓`}
+function rst(){M(`<h2 style="margin:0">Alles löschen?</h2><p>Sammlung und Wunschlisten auf diesem Gerät werden komplett geleert.</p><div class="row"><button class="btn p" onclick="doRst()">Ja, alles löschen</button>${X()}</div>`)}
+function doRst(){S={v:2,games:[],gw:[],pw:[]};save();C();R1();R2()}
+const SORTS={t:(a,b)=>a.title.localeCompare(b.title,'de')};
+Object.assign(SORTS,{w1:(a,b)=>a.w-b.w||SORTS.t(a,b),w2:(a,b)=>b.w-a.w||SORTS.t(a,b),
+d1:(a,b)=>(a.real||a.time)-(b.real||b.time)||SORTS.t(a,b),d2:(a,b)=>(b.real||b.time)-(a.real||a.time)||SORTS.t(a,b),
+r:(a,b)=>(a.rank||1e9)-(b.rank||1e9)||SORTS.t(a,b),q:(a,b)=>(b.rating||0)-(a.rating||0)||SORTS.t(a,b),
+l:(a,b)=>(b.likes||[]).length-(a.likes||[]).length||SORTS.t(a,b)});
+const heart=g=>{const l=g.likes||[],on=adm&&S.me&&l.includes(S.me);return `<button class="heart ${on?'on':''}" title="${l.length?E(l.join(', ')):'Noch keine Likes'}" onclick="event.stopPropagation();fav(${g.id})">${on?'♥':'♡'} ${l.length}/6</button>`};
+function fav(id,d){if(!adm)return M(`<h2 style="margin:0">Bitte einloggen</h2><p class="mu">Favoriten können nur im Admin-Modus vergeben werden.</p><div class="row"><button class="btn p" onclick="C();$('#ad').click()">Einloggen</button>${X()}</div>`);if(!S.me)return M(`<h2 style="margin:0">Wer bist du?</h2><p class="mu">Damit dein Like dir zugeordnet wird (ein Like pro Person und Spiel).</p><div class="row">${FR.map(f=>`<button class="btn" onclick="setMe('${f}',${id},${d?1:0})">${f}</button>`).join('')}</div>`);
+const g=S.games.find(x=>x.id==id);g.likes=g.likes||[];const i=g.likes.indexOf(S.me);i<0?g.likes.push(S.me):g.likes.splice(i,1);save();R1();if(d)det(id)}
+function setMe(n,id,d){S.me=n;$('#me').value=n;save();C();fav(id,d)}
+$('#me').innerHTML='<option value="">Ich bin …</option>'+FR.map(f=>`<option>${f}</option>`).join('');$('#me').value=S.me||'';
+$('#me').onchange=e=>{S.me=e.target.value||null;save();R1()};
+$('#fso').onchange=e=>{F.so=e.target.value;R1()};$('#ffv').onchange=e=>{F.fv=e.target.value;R1()};
+const dz=(src,tid)=>`<div class="drop" ondragover="event.preventDefault();this.classList.add('ov')" ondragleave="this.classList.remove('ov')" ondrop="event.preventDefault();this.classList.remove('ov');pickImg(event.dataTransfer.files[0])" onclick="$('#xf').click()"><img id="xpi" src="${src}" style="width:72px;height:72px;border-radius:10px;object-fit:cover"><div class="mu">Titelbild: Bild hierher ziehen oder klicken<br><button class="btn" style="margin-top:4px" onclick="event.stopPropagation();pimg='-';$('#xpi').src=cov({title:$('#${tid}').value})">Standardbild</button></div></div><input type="file" id="xf" accept="image/*" hidden onchange="pickImg(this.files[0])">`;
+function ew(grp,id){pimg=null;const w=(grp?S.gw:S.pw).find(x=>x.id==id);
+M(`<h2 style="margin:0">${E(w.t)} bearbeiten</h2>${dz(cov(w),'wet')}${fv('wet','Titel','text',w.t)}
+<div class="row">${fv('wep','Preis (€)','number',w.price||'')}${fv('wepl','Spieler','text',w.pl||'')}${fv('weg','BGG-ID','number',w.bgg||'')}</div>
+<label>${grp?'Vorgeschlagen von':'Gewünscht von'}<select id="web">${FR.map(f=>`<option ${f==w.by?'selected':''}>${f}</option>`).join('')}</select></label>
+${grp?'':fv('wen','Geschenk-Notiz','text',w.note||'')}<div class="mu" id="xerr"></div>
+<div class="row"><button class="btn p" onclick="sew(${grp},${id})">Speichern</button>${X()}</div>`)}
+function sew(grp,id){const w=(grp?S.gw:S.pw).find(x=>x.id==id),t=$('#wet').value.trim();if(!t){$('#xerr').textContent='Bitte einen Titel eingeben.';return}
+w.t=t;w.price=+$('#wep').value||0;w.pl=$('#wepl').value;w.bgg=+$('#weg').value||null;w.by=$('#web').value;if(!grp)w.note=$('#wen').value;if(pimg)w.img=pimg=='-'?null:pimg;pimg=null;save();C();R2()}
+for(const el of [$('#gw'),$('#pw')]){
+el.addEventListener('dragover',e=>{const c=e.target.closest('.card');if(adm&&c){e.preventDefault();c.classList.add('ov')}});
+el.addEventListener('dragleave',e=>{const c=e.target.closest('.card');if(c)c.classList.remove('ov')});
+el.addEventListener('drop',async e=>{const c=e.target.closest('.card');if(!adm||!c)return;e.preventDefault();c.classList.remove('ov');
+const f=e.dataTransfer.files[0];if(!f||!f.type.startsWith('image/'))return;const w=(c.dataset.grp==1?S.gw:S.pw).find(x=>x.id==c.dataset.id);if(!w)return;
+try{w.img=await img2(f);save();R2()}catch(x){}})}
+/* Admin, Tabs, Theme */
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('#ad').onclick=()=>{if(adm){adm=false;document.body.classList.remove('adm');$('#ad').textContent='🔒 Gast';R1();return}
+M(`<h2 style="margin:0">Admin-Modus</h2><label>Passwort<input type="password" id="apw" onkeydown="if(event.key=='Enter')login()"></label><div class="mu" id="pe"></div><div class="row"><button class="btn p" onclick="login()">Entsperren</button>${X()}</div>`);setTimeout(()=>$('#apw').focus(),50)};
+async function login(){try{if(await sha($('#apw').value)===HASH){adm=true;document.body.classList.add('adm');$('#ad').textContent='🔓 Admin-Modus';C();R1()}else $('#pe').textContent='Falsches Passwort.'}catch(e){$('#pe').textContent='Web Crypto nicht verfügbar (HTTPS nötig).'}}
+function tab(n){$('#v1').style.display=n==1?'':'none';$('#v2').style.display=n==2?'':'none';$('#t1').classList.toggle('on',n==1);$('#t2').classList.toggle('on',n==2);if(n==2)R2()}
+$('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
+$('#th').onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dark?'light':'dark'};
+$('#q').oninput=e=>{F.q=e.target.value.toLowerCase();R1()};$('#ft').oninput=e=>{F.t=+e.target.value;$('#tv').textContent=F.t>=300?'beliebig':'bis '+F.t+' Min';R1()};$('#fpn').oninput=e=>{F.p=+e.target.value||null;R1()};$('#fbn').oninput=e=>{F.b=+e.target.value||null;R1()};
+$('#fty').onchange=e=>{F.ty=e.target.value;R1()};$('#fc').onchange=e=>{F.c=e.target.value;R1()};
+R1();R2();
+</script></body></html>
