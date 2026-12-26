@@ -49,7 +49,7 @@ h2{border-bottom:2px solid var(--bd);padding-bottom:6px;margin-top:28px}
 <div class="row admin" style="margin-bottom:12px"><button class="btn p" onclick="addGame()">+ Spiel hinzufügen</button><button class="btn" onclick="addWish()">+ Wunsch hinzufügen</button><button class="btn p" onclick="$('#csv').click()">📥 BGG-CSV importieren</button><button class="btn" onclick="rst()">🗑 Alles löschen</button><input type="file" id="csv" accept=".csv,text/csv" hidden></div>
 <div class="bar">
 <div class="row"><input id="q" placeholder="🔍 Titel suchen …" style="flex:1;min-width:180px"><button class="btn p big" onclick="rnd()">🎲 Zufälliges Spiel wählen</button></div>
-<div class="row" id="fo"></div><div class="row"><span class="mu">Wer spielt mit?</span><span id="flo" class="row"></span><select id="flm" title="Auswahlmodus"><option value="all">alle haben geliked 👍</option><option value="none">keiner hat disliked 👎</option></select></div>
+<div class="row" id="fo"></div><div class="row"><span class="mu">Wer spielt mit?</span><span id="flo" class="row"></span><select id="flm" title="Auswahlmodus"><option value="off">egal (keine Präferenz)</option><option value="all">alle haben geliked 👍</option><option value="none">keiner hat disliked 👎</option></select></div>
 <div class="row"><label class="mu">Spieler <input type="number" id="fpn" min="1" placeholder="z. B. 4" style="width:84px"></label><label class="mu">Optimal für <input type="number" id="fbn" min="1" placeholder="z. B. 3" style="width:84px"></label>
 <label class="mu rg"><span>Dauer laut BGG: <b id="tv">beliebig</b></span><input type="range" id="ft" min="15" max="300" step="15" value="300"></label><label class="mu rg"><span>Realistische Zeit: <b id="rv">beliebig</b></span><input type="range" id="frt" min="15" max="300" step="15" value="300"></label>
 <select id="fty"><option value="">Kooperativ & Kompetitiv</option><option>Kooperativ</option><option>Kompetitiv</option></select>
@@ -76,7 +76,7 @@ const save=()=>{try{localStorage.setItem('bb',JSON.stringify(S))}catch(e){}};
 const wl=w=>w<=2?'Leicht / Absacker':w<=3.2?'Familienspiel / Kennerspiel':'Expertenspiel';
 function cov(g){if(g.img)return g.img;const t=(g.title||g.t||'?'),h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
 return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="168" height="168"><rect width="168" height="168" fill="hsl(${h},45%,40%)"/><text x="84" y="108" font-size="80" text-anchor="middle" fill="#fff" font-family="Georgia">${E(t[0])}</text></svg>`)}
-let F={q:'',o:new Set(),p:null,b:null,t:300,so:'t',lk:new Set(),lm:'all',rt:300,ty:'',c:''},adm=false,wf='Alle';
+let F={q:'',o:new Set(),p:null,b:null,t:300,so:'t',lk:new Set(),lm:'off',rt:300,ty:'',c:''},adm=false,wf='Alle';
 const pill=(l,on,f)=>`<button class="pill ${on?'on':''}" onclick="${f}">${l}</button>`;
 function match(g){return(!F.q||g.title.toLowerCase().includes(F.q))&&(!F.o.size||g.owners.some(o=>F.o.has(o)))&&(!F.p||(g.min<=F.p&&g.max>=F.p))&&(F.t>=300||g.time<=F.t)&&(F.rt>=300||(g.real||g.time)<=F.rt)&&(!F.b||(g.best||[]).includes(F.b))&&grpOK(g)&&(!F.ty||g.type==F.ty)&&(!F.c||g.cats.includes(F.c))}
 function card(g,cls=''){return`<div class="card ${cls}" data-id="${g.id}" onclick="det(${g.id})"><img src="${cov(g)}" alt=""><div><h3>${E(g.title)}</h3>
@@ -232,7 +232,7 @@ const a=k=='l'?g.likes:g.dislikes,o=k=='l'?g.dislikes:g.likes,i=a.indexOf(S.me);
 if(i<0){a.push(S.me);const j=o.indexOf(S.me);if(j>=0)o.splice(j,1)}else a.splice(i,1);
 save();R1();if(d)det(id)}
 function setMe(n,id,k,d){S.me=n;$('#me').value=n;save();C();rate(id,k,d)}
-const grpOK=g=>{if(!F.lk.size)return true;const l=g.likes||[],d=g.dislikes||[];return F.lm=='all'?[...F.lk].every(n=>l.includes(n)):[...F.lk].every(n=>!d.includes(n))};
+const grpOK=g=>{if(!F.lk.size||F.lm=='off')return true;const l=g.likes||[],d=g.dislikes||[];return F.lm=='all'?[...F.lk].every(n=>l.includes(n)):[...F.lk].every(n=>!d.includes(n))};
 $('#me').innerHTML='<option value="">Ich bin …</option>'+FR.map(f=>`<option>${f}</option>`).join('');$('#me').value=S.me||'';
 $('#me').onchange=e=>{S.me=e.target.value||null;save();R1()};
 $('#fso').onchange=e=>{F.so=e.target.value;R1()};$('#flm').onchange=e=>{F.lm=e.target.value;R1()};
