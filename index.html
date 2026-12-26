@@ -39,7 +39,7 @@ h2{border-bottom:2px solid var(--bd);padding-bottom:6px;margin-top:28px}
 .big{font-size:1.1rem;padding:10px 18px}
 .up{margin-left:auto;text-align:center;white-space:nowrap}
 .admin{display:none}body.adm .admin{display:inline-block}body.adm .admin.row{display:flex}
-.box label.chip{display:inline-flex;flex-direction:row;gap:4px;align-items:center;border:1px solid var(--bd);border-radius:99px;padding:3px 10px;background:var(--bg);font-size:.85rem;color:var(--tx);cursor:pointer}.box label.chip input{padding:0}.box .drop{display:flex;gap:10px;align-items:center;border:2px dashed var(--bd);border-radius:12px;padding:8px;cursor:pointer}.box .drop.ov{border-color:var(--ac)}.card.ov{outline:2px dashed var(--ac)}.heart{border:1px solid var(--bd);background:var(--bg);border-radius:99px;padding:2px 10px;cursor:pointer;font-size:.8rem;margin-left:4px}.heart.on{color:#d6336c;border-color:#d6336c}
+.box label.chip{display:inline-flex;flex-direction:row;gap:4px;align-items:center;border:1px solid var(--bd);border-radius:99px;padding:3px 10px;background:var(--bg);font-size:.85rem;color:var(--tx);cursor:pointer}.box label.chip input{padding:0}.box .drop{display:flex;gap:10px;align-items:center;border:2px dashed var(--bd);border-radius:12px;padding:8px;cursor:pointer}.box .drop.ov{border-color:var(--ac)}.card.ov{outline:2px dashed var(--ac)}.heart{border:1px solid var(--bd);background:var(--bg);border-radius:99px;padding:2px 10px;cursor:pointer;font-size:.8rem;margin-left:4px}.heart.on{color:#d6336c;border-color:#d6336c}input[type=range]{padding:0;border:0;background:none;width:100%;margin:0;accent-color:var(--ac)}.rg{display:grid;gap:2px;flex:1 1 180px;min-width:170px}
 </style></head><body>
 <header><h1>🎲 Brettspiel-<span>Bibliothek</span></h1>
 <div class="row"><select id="me" class="admin" title="Wer bist du? (für Likes)"></select><button class="btn" id="th">🌙 Modus</button><button class="btn p" id="ad">🔒 Gast</button></div></header>
@@ -49,11 +49,11 @@ h2{border-bottom:2px solid var(--bd);padding-bottom:6px;margin-top:28px}
 <div class="row admin" style="margin-bottom:12px"><button class="btn p" onclick="addGame()">+ Spiel hinzufügen</button><button class="btn" onclick="addWish()">+ Wunsch hinzufügen</button><button class="btn p" onclick="$('#csv').click()">📥 BGG-CSV importieren</button><button class="btn" onclick="rst()">🗑 Alles löschen</button><input type="file" id="csv" accept=".csv,text/csv" hidden></div>
 <div class="bar">
 <div class="row"><input id="q" placeholder="🔍 Titel suchen …" style="flex:1;min-width:180px"><button class="btn p big" onclick="rnd()">🎲 Zufälliges Spiel wählen</button></div>
-<div class="row" id="fo"></div>
+<div class="row" id="fo"></div><div class="row"><span class="mu">Wer spielt mit?</span><span id="flo" class="row"></span><select id="flm" title="Auswahlmodus"><option value="all">alle haben geliked 👍</option><option value="none">keiner hat disliked 👎</option></select></div>
 <div class="row"><label class="mu">Spieler <input type="number" id="fpn" min="1" placeholder="z. B. 4" style="width:84px"></label><label class="mu">Optimal für <input type="number" id="fbn" min="1" placeholder="z. B. 3" style="width:84px"></label>
-<label class="mu">Dauer: <b id="tv">beliebig</b> <input type="range" id="ft" min="15" max="300" step="15" value="300"></label>
+<label class="mu rg"><span>Dauer laut BGG: <b id="tv">beliebig</b></span><input type="range" id="ft" min="15" max="300" step="15" value="300"></label><label class="mu rg"><span>Realistische Zeit: <b id="rv">beliebig</b></span><input type="range" id="frt" min="15" max="300" step="15" value="300"></label>
 <select id="fty"><option value="">Kooperativ & Kompetitiv</option><option>Kooperativ</option><option>Kompetitiv</option></select>
-<select id="fc"><option value="">Alle Kategorien</option></select><select id="fso" title="Sortierung"><option value="t">Sortierung: A–Z</option><option value="w1">Komplexität ↑ leicht zuerst</option><option value="w2">Komplexität ↓ schwer zuerst</option><option value="d1">Dauer ↑ kurz zuerst</option><option value="d2">Dauer ↓ lang zuerst</option><option value="r">BGG-Rang (beste zuerst)</option><option value="q">BGG-Wertung (beste zuerst)</option><option value="l">Meiste Favoriten</option></select><select id="ffv" title="Favoriten"><option value="">Favoriten: alle</option><option value="me">♥ Meine Favoriten</option><option value="1">♥ ab 1 Like</option><option value="2">♥ ab 2 Likes</option><option value="3">♥ ab 3 Likes</option><option value="4">♥ ab 4 Likes</option><option value="5">♥ ab 5 Likes</option><option value="6">♥ ab 6 Likes</option></select></div>
+<select id="fc"><option value="">Alle Kategorien</option></select><select id="fso" title="Sortierung"><option value="t">Sortierung: A–Z</option><option value="w1">Komplexität ↑ leicht zuerst</option><option value="w2">Komplexität ↓ schwer zuerst</option><option value="d1">Dauer ↑ kurz zuerst</option><option value="d2">Dauer ↓ lang zuerst</option><option value="r">BGG-Rang (beste zuerst)</option><option value="q">BGG-Wertung (beste zuerst)</option><option value="l">Beliebteste (Likes minus Dislikes)</option></select></div>
 </div>
 <div id="cnt" class="mu" style="margin-bottom:8px"></div>
 <div class="grid" id="list"></div>
@@ -76,12 +76,13 @@ const save=()=>{try{localStorage.setItem('bb',JSON.stringify(S))}catch(e){}};
 const wl=w=>w<=2?'Leicht / Absacker':w<=3.2?'Familienspiel / Kennerspiel':'Expertenspiel';
 function cov(g){if(g.img)return g.img;const t=(g.title||g.t||'?'),h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
 return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="168" height="168"><rect width="168" height="168" fill="hsl(${h},45%,40%)"/><text x="84" y="108" font-size="80" text-anchor="middle" fill="#fff" font-family="Georgia">${E(t[0])}</text></svg>`)}
-let F={q:'',o:new Set(),p:null,b:null,t:300,so:'t',fv:'',ty:'',c:''},adm=false,wf='Alle';
+let F={q:'',o:new Set(),p:null,b:null,t:300,so:'t',lk:new Set(),lm:'all',rt:300,ty:'',c:''},adm=false,wf='Alle';
 const pill=(l,on,f)=>`<button class="pill ${on?'on':''}" onclick="${f}">${l}</button>`;
-function match(g){return(!F.q||g.title.toLowerCase().includes(F.q))&&(!F.o.size||g.owners.some(o=>F.o.has(o)))&&(!F.p||(g.min<=F.p&&g.max>=F.p))&&(F.t>=300||(g.real||g.time)<=F.t)&&(!F.b||(g.best||[]).includes(F.b))&&(!F.fv||(F.fv=='me'?!!(adm&&S.me)&&(g.likes||[]).includes(S.me):(g.likes||[]).length>=+F.fv))&&(!F.ty||g.type==F.ty)&&(!F.c||g.cats.includes(F.c))}
+function match(g){return(!F.q||g.title.toLowerCase().includes(F.q))&&(!F.o.size||g.owners.some(o=>F.o.has(o)))&&(!F.p||(g.min<=F.p&&g.max>=F.p))&&(F.t>=300||g.time<=F.t)&&(F.rt>=300||(g.real||g.time)<=F.rt)&&(!F.b||(g.best||[]).includes(F.b))&&grpOK(g)&&(!F.ty||g.type==F.ty)&&(!F.c||g.cats.includes(F.c))}
 function card(g,cls=''){return`<div class="card ${cls}" data-id="${g.id}" onclick="det(${g.id})"><img src="${cov(g)}" alt=""><div><h3>${E(g.title)}</h3>
 ${g.owners.map(o=>`<span class="tag o">${E(o)}</span>`).join('')}${g.exp?'<span class="tag e">Erweiterung</span>':''}<span class="tag">${g.min}-${g.max} Spieler</span>${tt(g)}${bt(g)}<span class="tag">${wl(g.w)}</span><span class="tag">${E(g.type)}</span> ${heart(g)}</div></div>`}
 function R1(){
+$('#flo').innerHTML=FR.map(f=>pill(f,F.lk.has(f),`F.lk.has('${f}')?F.lk.delete('${f}'):F.lk.add('${f}');R1()`)).join('');
 $('#fo').innerHTML='<span class="mu">Besitzer:</span>'+FR.map(f=>pill(f,F.o.has(f),`tg('${f}')`)).join('');
 
 const cs=[...new Set(S.games.flatMap(g=>g.cats))].sort(),sel=$('#fc');
@@ -91,7 +92,7 @@ let n=0,h='';
 for(const b of bases){const ex=S.games.filter(x=>x.parent==b.id).sort((a,b)=>a.title.localeCompare(b.title,'de'));
 const mex=ex.filter(match);if(!match(b)&&!mex.length)continue;n++;
 h+=ex.length?`<details class="g"><summary>${card(b,'in')}<div class="mu" style="margin:0 0 4px 108px">▾ ${ex.length} Erweiterung(en)</div></summary><div class="sub">${ex.map(x=>card(x,'in')).join('')}</div></details>`:card(b)}
-$('#list').innerHTML=h||'<p class="mu">Keine Spiele gefunden.</p>';$('#cnt').textContent=n+' Spiele'+(F.fv=='me'&&!(adm&&S.me)?' · Zum Anzeigen deiner Favoriten einloggen und oben „Ich bin …“ wählen':'');}
+$('#list').innerHTML=h||'<p class="mu">Keine Spiele gefunden.</p>';$('#cnt').textContent=n+' Spiele';}
 function tg(f){F.o.has(f)?F.o.delete(f):F.o.add(f);R1()}
 function rnd(){const c=S.games.filter(g=>!g.parent&&match(g));if(!c.length)return M('<p>Kein Spiel passt zu den Filtern.</p>'+X());const g=c[Math.random()*c.length|0];
 M(`<h2 style="margin:0">🎲 ${E(g.title)}</h2><img src="${cov(g)}" style="width:120px;border-radius:12px"><p class="mu">${g.min}-${g.max} Spieler · ${g.time} Min · Besitzer: ${E(g.owner)}</p><div class="row"><button class="btn p" onclick="rnd()">Nochmal würfeln</button><button class="btn" onclick="det(${g.id})">Details</button>${X()}</div>`)}
@@ -100,7 +101,7 @@ function M(h){$('#mb').innerHTML=h;$('#m').classList.add('on')}function C(){$('#
 $('#m').onclick=e=>{if(e.target.id=='m')C()};
 function det(id){const g=S.games.find(x=>x.id==id);
 M(`<div class="row"><img src="${cov(g)}" style="width:110px;border-radius:12px"><div><h2 style="margin:0;border:0">${E(g.title)}</h2>${g.owners.map(o=>`<span class="tag o">${E(o)}</span>`).join('')}${g.exp?'<span class="tag e">Erweiterung</span>':''}<span class="tag">${g.min}-${g.max} Spieler</span>${tt(g)}${bt(g)}<span class="tag">${wl(g.w)}</span><span class="tag">${E(g.type)}</span></div></div>
-<p>${E(g.desc)||'Keine Beschreibung.'}</p>${g.notes?`<p class="mu">📝 ${E(g.notes)}</p>`:''}<p class="mu">${g.cats.map(E).join(' · ')}</p><p class="mu">Komplexität ${(+g.w).toFixed(1)} / 5${g.rank?` · BGG-Rang #${g.rank}`:''}${g.year?` · ${g.year}`:''}${g.rating?` · BGG-Wertung ${g.rating}`:''}${g.age?` · Alter ${E(g.age)}`:''}</p><div class="row"><button class="btn" onclick="fav(${g.id},1)">${adm&&S.me&&(g.likes||[]).includes(S.me)?'♥ Like entfernen':'♡ Favorit'}</button><span class="mu">♥ ${(g.likes||[]).length}/6${(g.likes||[]).length?': '+(g.likes||[]).map(E).join(', '):''}</span></div>
+<p>${E(g.desc)||'Keine Beschreibung.'}</p>${g.notes?`<p class="mu">📝 ${E(g.notes)}</p>`:''}<p class="mu">${g.cats.map(E).join(' · ')}</p><p class="mu">Komplexität ${(+g.w).toFixed(1)} / 5${g.rank?` · BGG-Rang #${g.rank}`:''}${g.year?` · ${g.year}`:''}${g.rating?` · BGG-Wertung ${g.rating}`:''}${g.age?` · Alter ${E(g.age)}`:''}</p>${(()=>{const l=g.likes||[],d=g.dislikes||[],m=who();return `<div class="row"><button class="btn${m&&l.includes(m)?' p':''}" onclick="rate(${g.id},'l',1)">👍 Like (${l.length})</button><button class="btn${m&&d.includes(m)?' p':''}" onclick="rate(${g.id},'d',1)">👎 Dislike (${d.length})</button></div><p class="mu">👍 ${l.length?l.map(E).join(', '):'–'}<br>👎 ${d.length?d.map(E).join(', '):'–'}</p>`})()}
 <div class="row">${g.bgg?`<a class="btn p" target="_blank" rel="noopener" href="https://boardgamegeek.com/boardgame/${+g.bgg}">BGG-Seite ↗</a>`:''}<button class="btn admin" onclick="edG(${g.id})">Bearbeiten</button><button class="btn admin" onclick="delG(${g.id})">Löschen</button>${X()}</div>`)}
 function delG(id){S.games=S.games.filter(g=>g.id!=id);S.games.forEach(g=>{if(g.parent==id)g.parent=null});save();C();R1()}
 /* Wunschliste */
@@ -219,14 +220,22 @@ const SORTS={t:(a,b)=>a.title.localeCompare(b.title,'de')};
 Object.assign(SORTS,{w1:(a,b)=>a.w-b.w||SORTS.t(a,b),w2:(a,b)=>b.w-a.w||SORTS.t(a,b),
 d1:(a,b)=>(a.real||a.time)-(b.real||b.time)||SORTS.t(a,b),d2:(a,b)=>(b.real||b.time)-(a.real||a.time)||SORTS.t(a,b),
 r:(a,b)=>(a.rank||1e9)-(b.rank||1e9)||SORTS.t(a,b),q:(a,b)=>(b.rating||0)-(a.rating||0)||SORTS.t(a,b),
-l:(a,b)=>(b.likes||[]).length-(a.likes||[]).length||SORTS.t(a,b)});
-const heart=g=>{const l=g.likes||[],on=adm&&S.me&&l.includes(S.me);return `<button class="heart ${on?'on':''}" title="${l.length?E(l.join(', ')):'Noch keine Likes'}" onclick="event.stopPropagation();fav(${g.id})">${on?'♥':'♡'} ${l.length}/6</button>`};
-function fav(id,d){if(!adm)return M(`<h2 style="margin:0">Bitte einloggen</h2><p class="mu">Favoriten können nur im Admin-Modus vergeben werden.</p><div class="row"><button class="btn p" onclick="C();$('#ad').click()">Einloggen</button>${X()}</div>`);if(!S.me)return M(`<h2 style="margin:0">Wer bist du?</h2><p class="mu">Damit dein Like dir zugeordnet wird (ein Like pro Person und Spiel).</p><div class="row">${FR.map(f=>`<button class="btn" onclick="setMe('${f}',${id},${d?1:0})">${f}</button>`).join('')}</div>`);
-const g=S.games.find(x=>x.id==id);g.likes=g.likes||[];const i=g.likes.indexOf(S.me);i<0?g.likes.push(S.me):g.likes.splice(i,1);save();R1();if(d)det(id)}
-function setMe(n,id,d){S.me=n;$('#me').value=n;save();C();fav(id,d)}
+l:(a,b)=>((b.likes||[]).length-(b.dislikes||[]).length)-((a.likes||[]).length-(a.dislikes||[]).length)||SORTS.t(a,b)});
+const who=()=>((window.FBA&&window.FBA.on)||adm)?S.me:null;
+const heart=g=>{const l=g.likes||[],d=g.dislikes||[],m=who();return `<button class="heart ${m&&l.includes(m)?'on':''}" title="${l.length?E(l.join(', ')):'Noch keine Likes'}" onclick="event.stopPropagation();rate(${g.id},'l')">👍 ${l.length}</button><button class="heart ${m&&d.includes(m)?'on':''}" title="${d.length?E(d.join(', ')):'Noch keine Dislikes'}" onclick="event.stopPropagation();rate(${g.id},'d')">👎 ${d.length}</button>`};
+function rate(id,k,d){const fb=window.FBA&&window.FBA.on;
+if(!fb&&!adm)return M(`<h2 style="margin:0">Bitte einloggen</h2><p class="mu">Bewerten geht nur eingeloggt (Admin-Modus).</p><div class="row"><button class="btn p" onclick="C();$('#ad').click()">Einloggen</button>${X()}</div>`);
+if(fb&&!S.me)return needLogin();
+if(!S.me)return M(`<h2 style="margin:0">Wer bist du?</h2><div class="row">${FR.map(f=>`<button class="btn" onclick="setMe('${f}',${id},'${k}',${d?1:0})">${f}</button>`).join('')}</div>`);
+const g=S.games.find(x=>x.id==id);g.likes=g.likes||[];g.dislikes=g.dislikes||[];
+const a=k=='l'?g.likes:g.dislikes,o=k=='l'?g.dislikes:g.likes,i=a.indexOf(S.me);
+if(i<0){a.push(S.me);const j=o.indexOf(S.me);if(j>=0)o.splice(j,1)}else a.splice(i,1);
+save();R1();if(d)det(id)}
+function setMe(n,id,k,d){S.me=n;$('#me').value=n;save();C();rate(id,k,d)}
+const grpOK=g=>{if(!F.lk.size)return true;const l=g.likes||[],d=g.dislikes||[];return F.lm=='all'?[...F.lk].every(n=>l.includes(n)):[...F.lk].every(n=>!d.includes(n))};
 $('#me').innerHTML='<option value="">Ich bin …</option>'+FR.map(f=>`<option>${f}</option>`).join('');$('#me').value=S.me||'';
 $('#me').onchange=e=>{S.me=e.target.value||null;save();R1()};
-$('#fso').onchange=e=>{F.so=e.target.value;R1()};$('#ffv').onchange=e=>{F.fv=e.target.value;R1()};
+$('#fso').onchange=e=>{F.so=e.target.value;R1()};$('#flm').onchange=e=>{F.lm=e.target.value;R1()};
 const dz=(src,tid)=>`<div class="drop" ondragover="event.preventDefault();this.classList.add('ov')" ondragleave="this.classList.remove('ov')" ondrop="event.preventDefault();this.classList.remove('ov');pickImg(event.dataTransfer.files[0])" onclick="$('#xf').click()"><img id="xpi" src="${src}" style="width:72px;height:72px;border-radius:10px;object-fit:cover"><div class="mu">Titelbild: Bild hierher ziehen oder klicken<br><button class="btn" style="margin-top:4px" onclick="event.stopPropagation();pimg='-';$('#xpi').src=cov({title:$('#${tid}').value})">Standardbild</button></div></div><input type="file" id="xf" accept="image/*" hidden onchange="pickImg(this.files[0])">`;
 function ew(grp,id){pimg=null;const w=(grp?S.gw:S.pw).find(x=>x.id==id);
 M(`<h2 style="margin:0">${E(w.t)} bearbeiten</h2>${dz(cov(w),'wet')}${fv('wet','Titel','text',w.t)}
@@ -250,7 +259,7 @@ async function login(){try{if(await sha($('#apw').value)===HASH){adm=true;docume
 function tab(n){$('#v1').style.display=n==1?'':'none';$('#v2').style.display=n==2?'':'none';$('#t1').classList.toggle('on',n==1);$('#t2').classList.toggle('on',n==2);if(n==2)R2()}
 $('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
 $('#th').onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dark?'light':'dark'};
-$('#q').oninput=e=>{F.q=e.target.value.toLowerCase();R1()};$('#ft').oninput=e=>{F.t=+e.target.value;$('#tv').textContent=F.t>=300?'beliebig':'bis '+F.t+' Min';R1()};$('#fpn').oninput=e=>{F.p=+e.target.value||null;R1()};$('#fbn').oninput=e=>{F.b=+e.target.value||null;R1()};
+$('#q').oninput=e=>{F.q=e.target.value.toLowerCase();R1()};$('#ft').oninput=e=>{F.t=+e.target.value;$('#tv').textContent=F.t>=300?'beliebig':'bis '+F.t+' Min';R1()};$('#frt').oninput=e=>{F.rt=+e.target.value;$('#rv').textContent=F.rt>=300?'beliebig':'bis '+F.rt+' Min';R1()};$('#fpn').oninput=e=>{F.p=+e.target.value||null;R1()};$('#fbn').oninput=e=>{F.b=+e.target.value||null;R1()};
 $('#fty').onchange=e=>{F.ty=e.target.value;R1()};$('#fc').onchange=e=>{F.c=e.target.value;R1()};
 R1();R2();
 </script></body></html>
